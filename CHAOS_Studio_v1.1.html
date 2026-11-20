@@ -993,6 +993,19 @@ body.dos.cinco #dosRow .c5row:first-child{margin-top:24px}
 body.dos.cinco .actions{min-height:0;padding-bottom:0}
 body.dos.cinco #status{font-size:1rem;line-height:1.1;min-height:0;padding:0}
 @media (max-width:560px){body.dos.cinco #dosRow{padding:0 46px}}
+body.dos.reloj .table{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:0;gap:0;overflow:visible}
+body.dos.reloj #dosRow,body.dos.reloj #drawPile,body.dos.reloj #dirWheel,body.dos.reloj #discardPile{grid-area:1/1}
+body.dos.reloj #dosRow{display:block;position:relative;padding:0;margin:0;overflow:visible;max-height:none;min-height:0;width:0;height:0;pointer-events:none;align-content:normal}
+body.dos.reloj #dosRow .card{position:absolute;width:var(--rw,70px);transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
+body.dos.reloj #dosRow .card.tgt{transform:translate(-50%,-50%) scale(1.06)}
+body.dos.reloj #dosRow .card.wil img{filter:drop-shadow(0 0 3px #fd0) drop-shadow(0 0 8px #fd0)}
+body.dos.reloj #drawPile,body.dos.reloj #discardPile{width:calc(var(--rw,70px)*.92);z-index:3}
+body.dos.reloj #drawPile{transform:translateX(calc(var(--rw,70px)*-.95))}
+body.dos.reloj #discardPile{transform:translateX(calc(var(--rw,70px)*.95))}
+body.dos.reloj #dirWheel{--ds:calc(var(--rw,70px)*.7);z-index:3}
+body.dos.reloj #hand{--cw:clamp(56px,9vh,84px);padding-top:16px;min-height:calc(var(--cw)*1.547 + 26px)}
+body.dos.reloj #hand .card{width:var(--cw);height:auto;flex:none;align-self:flex-start;aspect-ratio:704/1089}
+body.dos.reloj #status{padding-bottom:6px}
 </style>
 </head>
 <body data-s="menu">
@@ -1411,7 +1424,10 @@ const DIFFS={
 const NAMES_F=['Sofía','Valentina','Camila','Lucía','Isabella','Daniela','Mariana','Gabriela','Paula','Andrea'];
 const NAMES_M=['Mateo','Santiago','Diego','Carlos','Daniel','Andrés','Javier','Sebastián','Miguel','Fabián'];
 const V10FACT='Dato curioso: VOLTEA 10 es un modo que CHAOS jugaba con su familia; con el tiempo se modificó y se convirtió en el juego SEIS.';
-const MODES=[{id:'v10',name:'VOLTEA 10',deck:'UNO (108 cartas)',logo:()=>V10LOGO,desc:'Cada jugador tiene sus 10 números boca abajo. Roba cartas y voltea el número que saques: gana quien voltee los 10 primero. '+V10FACT,setup:()=>v10Setup(),guide:()=>v10Guide(),bg:'#4EAB44'}];
+const MODES=[{id:'v10',name:'VOLTEA 10',deck:'UNO (108 cartas)',logo:()=>V10LOGO,desc:'Cada jugador tiene sus 10 números boca abajo. Roba cartas y voltea el número que saques: gana quien voltee los 10 primero. '+V10FACT,setup:()=>v10Setup(),guide:()=>v10Guide(),bg:'#4EAB44'},{id:'reloj',name:'EL RELOJ',deck:'UNO (cartas 1-9 y acciones)',logo:()=>RLLOGO,desc:'Nueve números boca abajo en un círculo. Encuéntralos en orden del 1 al 9 en un solo turno.',setup:()=>rlSetup(),guide:()=>rlGuide(),bg:'#F58C1D'}];
+const RLS={h:1,b:1,d:'facil'};
+const RLD={principiante:{ret:.5,dec:.22,slip:.25,light:1,use:1,smart:0},facil:{ret:.65,dec:.18,slip:.12,light:.9,use:.9,smart:0},normal:{ret:.82,dec:.1,slip:.06,light:.8,use:.9,smart:0},veterano:{ret:.92,dec:.05,slip:.01,light:1,use:1,smart:1}};
+const RLLOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="26" fill="#fff"/><circle cx="32" cy="32" r="20" fill="#F58C1D"/><path d="M32 32V17M32 32l10 6" fill="none" stroke-width="4"/><circle cx="32" cy="32" r="2.6" fill="#111"/></g><g fill="#111"><circle cx="32" cy="9" r="2"/><circle cx="55" cy="32" r="2"/><circle cx="32" cy="55" r="2"/><circle cx="9" cy="32" r="2"/></g></svg>`;
 const V10S={h:1,b:1,d:'facil'};
 const V10N=[1,2,3,4,5,6,7,8,9,0];
 const FLS={s:{},t:{}};
@@ -1422,7 +1438,7 @@ const v10IsHeavy=c=>v10IsAct(c)&&!v10IsLight(c);
 const V10D={principiante:{s:0,miss:.4,e:1},facil:{s:.6,miss:.25,e:1},normal:{s:.8,miss:.08,e:0},veterano:{s:1,miss:0,e:0}};
 const V10DH={principiante:'Para los más pequeños. Los bots juegan despacio y casi al azar, y la partida siempre fluye.',facil:'Para niños que están aprendiendo las reglas. Los bots juegan con lógica simple y se equivocan a menudo.',normal:'La experiencia estándar: justa y equilibrada.',veterano:'Un reto avanzado: la dificultad viene de la inteligencia de los bots, pero es justo y posible ganar.'};
 const V10LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="14" width="28" height="38" rx="5" fill="#0a66ff" transform="rotate(-14 20 33)"/><rect x="24" y="9" width="30" height="42" rx="5" fill="#fff" transform="rotate(8 39 30)"/><rect x="29" y="15" width="20" height="30" rx="3" fill="#ff4136" transform="rotate(8 39 30)"/><path d="M46 55c-5 4-14 4-20 0" fill="none" stroke-width="3.4"/><path d="M26 47v8h8" fill="none" stroke-width="3.4"/></g><text x="39" y="38" text-anchor="middle" font-size="17" transform="rotate(8 39 30)" style="font-family:var(--f);fill:#fff;stroke:#111;stroke-width:3;paint-order:stroke;font-weight:900">10</text></svg>`;
-addEventListener('resize',()=>{if(G&&G.v10&&$('#game').classList.contains('active'))v10Fit()});
+addEventListener('resize',()=>{if(G&&G.v10&&$('#game').classList.contains('active'))v10Fit();if(G&&G.reloj&&$('#game').classList.contains('active'))rlFit()});
 const SEISCFG={mode:'trad',shout:false};
 const SEIS_COLS=['so','sr','sy','sg','sb','sp'];
 const SHX={so:'#F58C1D',sr:'#EE1C24',sy:'#FEDE00',sg:'#4EAB44',sb:'#0072BC',sp:'#762786'};
@@ -1644,7 +1660,7 @@ function togFoil(){
   foilPref=!foilPref;lsSet('uno.foil',foilPref?'1':'0');applyFoil();sfx('pick');
   toast(foilPref?'{{sparkles}} Efecto Foil activado':'Efecto Foil desactivado');
 }
-function show(id){tbarHide();{const bp=document.getElementById('bonoPill');if(bp)bp.remove();document.body.classList.remove('dosbonus')}
+function show(id){tbarHide();{const b5=document.getElementById('btnC5');if(b5)b5.style.display='none'}{const bp=document.getElementById('bonoPill');if(bp)bp.remove();document.body.classList.remove('dosbonus')}
 
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
   document.body.dataset.s=id;window.scrollTo(0,0);if(typeof musicSync==='function')musicSync();
@@ -2009,7 +2025,9 @@ function setSpeed(n,quiet){
   }
 }
 function startGame(cfg,prev){
-  bgPattern();document.body.classList.remove('dos','dos2','ono','cinco','v10','seis');
+  {const b5=document.getElementById('btnC5');if(b5)b5.style.display='none'}
+  bgPattern();document.body.classList.remove('dos','dos2','ono','cinco','v10','seis','reloj');
+  if(cfg.reloj)return rlStart(cfg,prev);
   if(cfg.v10)return v10Start(cfg,prev);
   if(deckById(cfg.deckId).seis)return seisStart(cfg,prev);
   if(deckById(cfg.deckId).cinco)return c5Start(cfg,prev);
@@ -2039,6 +2057,7 @@ function playable(c){
 }
 function viewer(){
   if(G&&G.seis)return seisViewer();
+  if(G&&G.reloj)return rlViewer();
   if(G&&G.v10)return v10Viewer();
   if(G&&G.cinco)return c5Viewer();
   if(G.humans===1)return G.players.find(q=>!q.bot);
@@ -2051,6 +2070,7 @@ function startTurn(){
 }
 function canAct(){return G&&!G.over&&!G.lock&&!cur().bot&&(G.humans===1||G.revealed)}
 function onHand(id,el){
+  if(G&&G.reloj)return rlOnHand(id);
   if(G&&G.v10)return v10OnHand(id);
   if(G&&G.cinco)return c5OnHand(id,el);
   if(G&&G.ono)return o9OnHand(id,el);
@@ -2134,6 +2154,7 @@ function swapFX(sel,pi,dir){
 }
 function onDraw(){
   if(G&&G.seis)return seisOnDraw();
+  if(G&&G.reloj)return;
   if(G&&G.v10)return v10OnDraw();
   if(G&&G.cinco)return c5OnDraw();
   if(G&&(G.ono))return;
@@ -2144,7 +2165,7 @@ function onDraw(){
   const got=drawCard();render();
   if(!got){G.lock=true;toast('No puedes jugar: pasas turno');setTimeout(()=>{advance(1);startTurn()},1100)}
 }
-function onPass(){if(G&&G.v10)return v10Pass();if(G&&G.cinco)return c5Pass();if(G&&G.ono)return;if(G&&G.dos)return dosPass();if(!canAct()||!G.drew)return;advance(1);startTurn()}
+function onPass(){if(G&&G.reloj)return rlPass();if(G&&G.v10)return v10Pass();if(G&&G.cinco)return c5Pass();if(G&&G.ono)return;if(G&&G.dos)return dosPass();if(!canAct()||!G.drew)return;advance(1);startTurn()}
 function tbarHide(pre){const t=document.getElementById('gtbar');if(t&&(!pre||(t.dataset.k||'').startsWith(pre))){clearTimeout(t._tm);t.remove()}}
 function tbarShow(key,ms,label){
   if(ms<=60){tbarHide(key.slice(0,2));return}
@@ -2420,7 +2441,7 @@ function fitHand(){
   h.style.justifyContent=(cw+(n-1)*step<=W+1)?'center':'flex-start';
 }
 function render(){
-  if(!G)return;if(G.seis)return seisRender();if(G.v10)return v10Render();if(G.cinco)return c5Render();if(G.ono)return o9Render();if(G.dos)return dosRender();const p=cur(),v=viewer();
+  if(!G)return;if(G.seis)return seisRender();if(G.reloj)return rlRender();if(G.v10)return v10Render();if(G.cinco)return c5Render();if(G.ono)return o9Render();if(G.dos)return dosRender();const p=cur(),v=viewer();
   const st=$('#strip'),NP=G.players.length;st.style.setProperty('--n',NP);st.style.setProperty('--cols',NP<=5?NP:Math.ceil(NP/2));
   st.innerHTML=G.players.map((q,i)=>`<div class="pl${i===G.turn&&!G.over?' act':''}" style="--pc:${q.col};--pt:${txtOn(q.col)}"><span class="av"${G.avHide&&G.avHide[i]?' style="visibility:hidden"':''}>${avh(q.av)}</span><b>${esc(q.name)}</b><span class="cnt">${q.hand.length}</span>${q.hand.length===1?'<em>¡UNO!</em>':''}</div>`).join('');
   $('#dirInd').textContent=G.dir>0?'↻':'↺';if(!G.dirPending)syncDir();
@@ -5094,7 +5115,7 @@ function c5BidClick(id,el){
   if(/^wn/.test(c.value)&&!A.doubleAll)return c5PickColor(col=>{C.sel=c.id;C.selCol=col;sfx('pick');render()});
   C.sel=c.id;C.selCol=null;sfx('pick');render();
 }
-function c5Confirm(){
+function c5Confirm(){if(!G||!G.cinco||!G.c5)return;
   if(G.c5.mode==='discard')return c5DiscardConfirm();
   const C=G.c5,A=C.auc;if(!A||C.mode!=='bid'||G.lock)return;
   const q=G.players[C.chooser],has=q.hand.some(c=>c5Num(c)!=null);
@@ -6849,6 +6870,431 @@ ${sec('g','Glosario')}
 <p class="rdef"><b>Cartas poderosas</b> +2, +4 y Comodín: terminan el turno.</p>
 <p class="rdef"><b>Cartas ligeras</b> Bloqueo y Reversa: se combinan con tu número.</p>
 <p class="rdef"><b>Sin robo</b> Castigo de un turno por usar una carta poderosa con un número guardado.</p>
+`};
+
+/* ===== EL RELOJ (otra forma de juego) ===== */
+const rlD=p=>p.rl||RLD[G.diff]||RLD.normal;
+const rlNeed=()=>{for(let n=1;n<=9;n++){const i=G.ring.findIndex(c=>c.n===n);if(!G.up[i])return n}return 10};
+const rlIsStart=c=>c.color==='wild'||c.value==='draw2';
+const rlIsEnd=c=>c.color!=='wild'&&(c.value==='skip'||c.value==='reverse');
+function rlSetup(){
+  const S=RLS;
+  const m=modal(`<div style="text-align:center"><span class="pill">Otras formas de juego</span><div class="v10logo">${RLLOGO}</div><h3 style="margin:6px 0 4px;font-size:2rem">EL RELOJ</h3></div>
+    <div class="v10s"><h4>Objetivo</h4><p>Hay nueve cartas numéricas (1 al 9) boca abajo en un círculo. Sé el primero en dejarlas <b>todas boca arriba en un solo turno</b>, descubriéndolas en orden: del 1 al 9.</p></div>
+    <div class="v10s"><h4>Tu turno</h4><ol><li>Toca las cartas del círculo buscando el 1, luego el <b>2</b>, y así hasta el <b>9</b>.</li><li>Si aciertas, la carta se queda boca arriba y sigues.</li><li>Si fallas, todos ven la carta equivocada unos segundos y <b>todas se vuelven a tapar</b>. ¡Memoriza!</li><li>Al terminar tu turno, si tu mano está vacía, tomas una carta de acción. Solo puedes tener <b>una</b>.</li></ol></div>
+    <div class="v10s"><h4>Cartas de acción</h4>
+      <div class="v10a ok"><b>Cambia Color</b><span>Al inicio del turno: destapas la carta que quieras como ventaja.</span></div>
+      <div class="v10a ok"><b>+2 y +4</b><span>Al inicio del turno: 2 o 4 intentos completos seguidos.</span></div>
+      <div class="v10a"><b>Bloqueo y Reversa</b><span>Al final del turno: el siguiente pierde el turno (Reversa invierte el sentido).</span></div>
+    </div>
+    <div class="v10st"><span>Personas</span><div><button class="btn sm" data-k="h" data-d="-1">−</button><b id="vh"></b><button class="btn sm" data-k="h" data-d="1">+</button></div></div>
+    <div class="v10st"><span>Bots</span><div><button class="btn sm" data-k="b" data-d="-1">−</button><b id="vb"></b><button class="btn sm" data-k="b" data-d="1">+</button></div></div>
+    <div class="v10st" style="margin-bottom:4px"><span>Dificultad de los bots</span></div><div class="seg" id="v10seg"></div><p class="hint" id="v10dh" style="margin:6px 0 12px"></p>
+    <div class="mrow"><button class="btn" id="vc">Volver</button><button class="btn pri" id="vg">¡Jugar!</button></div>`);
+  const upd=()=>{m.querySelector('#vh').textContent=S.h;m.querySelector('#vb').textContent=S.b;
+    m.querySelector('#v10seg').innerHTML=Object.entries(DIFFS).map(([k,d])=>`<button class="${k===S.d?'on':''}" data-df="${k}"><span class="e">${d.e}</span>${d.label}</button>`).join('');
+    m.querySelector('#v10dh').textContent=V10DH[S.d];
+    m.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{S.d=b.dataset.df;sfx('pick');upd()});
+  };upd();
+  m.querySelectorAll('[data-k]').forEach(b=>{b.onclick=()=>{
+    const k=b.dataset.k,n=S[k]+(+b.dataset.d),t={h:S.h,b:S.b};t[k]=n;
+    if(t.h<1||t.h>4||t.b<0||t.b>8||t.h+t.b<2||t.h+t.b>9){sfx('error');return}
+    S[k]=n;upd();
+  }});
+  m.querySelector('#vc').onclick=()=>{m.close();modesModal()};
+  m.querySelector('#vg').onclick=()=>{m.close();if(!SET.botList)rollBots();
+    const n1=SET.n1.trim()||'Jugador 1',pl=[];
+    for(let i=0;i<S.h;i++)pl.push({name:i===0?n1:'Jugador '+(i+1),bot:false});
+    SET.botList.slice(0,S.b).forEach(b=>pl.push({name:b.name,bot:true,av:b.av}));
+    startGame({players:pl,deckId:CLASSIC.id,rules:{},diff:S.d,reloj:true});
+  };
+}
+function rlViewer(){
+  if(G.humans===1)return G.players.find(q=>!q.bot);
+  return(!G.over&&!cur().bot)?cur():null;
+}
+function rlDeck(){return buildDeck(false).filter(c=>c.color==='wild'||!NUMS.includes(c.value))}
+function rlStart(cfg,prev){
+  const L=cfg.players.length,pc=shuffle([...PCOLS]);
+  G={cfg,deck:CLASSIC,reloj:true,v10:false,dos:null,ono:false,cinco:false,fs:false,rules:{points:false},
+    players:cfg.players.map((p,i)=>({name:p.name,bot:p.bot,av:p.av||SET.pool[i%SET.pool.length],col:pc[i%pc.length],hand:[],mem:{},uno:false,out:false,score:0})),
+    draw:rlDeck(),discard:[],turn:prev?(prev.start+1)%L:0,start:0,dir:1,color:null,pending:0,pendingType:null,
+    drew:false,drawnId:null,revealed:true,lock:true,over:false,fresh:[],rowFresh:[],hideTop:null,shown:true,dealing:false,lastColor:null,diff:cfg.diff||'facil',skip:false,ph:'start',view:null,
+    ring:shuffle([1,2,3,4,5,6,7,8,9]).map(n=>({n,color:pick1(COLORS)})),up:Array(9).fill(false),att:1,base:1,used:false,lt:false,wild:-1,fk:'r'+Math.random()};
+  G.start=G.turn;G.humans=cfg.players.filter(p=>!p.bot).length;G.stall=0;
+  if(!prev)setSpeed(1,true);$('#spd').style.display=cfg.players.some(p=>p.bot)?'flex':'none';
+  document.body.classList.add('dos','reloj');document.body.classList.remove('dos2','ono','cinco','v10','seis');
+  updAudioIcons();show('game');sfx('deal');
+  try{syncDir(false)}catch(e){}
+  rlBegin();
+}
+function rlBegin(){
+  const g=G,p=cur();
+  G.att=1;G.used=false;G.lt=false;G.skip=false;G.view=null;
+  if(p.bot){for(const k of Object.keys(p.mem))if(Math.random()<rlD(p).dec)delete p.mem[k]}
+  G.ph=p.hand.some(rlIsStart)?'start':'seek';G.lock=!!p.bot;render();
+  if(p.bot)setTimeout(()=>{if(G===g&&!G.over)rlBot()},sp(900+rnd(500),true));
+  else{sfx('turn');if(G.ph==='start')toast('Puedes jugar una carta de inicio o tocar una carta del círculo')}
+}
+function rlNext(){
+  advance(1);
+  if(G.skip){G.skip=false;toast(cur().name+' pierde el turno');advance(1)}
+  rlBegin();
+}
+function rlPos(p){
+  const v=rlViewer();
+  if(v===p){const r=rc($('#hand'));return{x:r.x,y:r.y}}
+  const t=$('#strip').children[G.players.indexOf(p)];if(!t)return{x:innerWidth/2,y:60};
+  const r=rc(t);return{x:r.x,y:r.y};
+}
+function rlObserve(pos){
+  const n=G.ring[pos].n;
+  G.players.forEach(b=>{if(b.bot&&Math.random()<rlD(b).ret)b.mem[pos]=n});
+}
+function rlCardPos(i){const el=document.querySelector(`#dosRow [data-pos="${i}"]`);if(!el)return{x:innerWidth/2,y:innerHeight/2};const r=rc(el);return{x:r.x,y:r.y}}
+function rlFlip(pos,p){
+  const g=G,card=G.ring[pos],need=rlNeed();
+  G.lock=true;G.up[pos]=true;rlObserve(pos);render();
+  if(card.n===need){
+    sfx('wild');const q=rlCardPos(pos),hx=HX(card.color)||'#ffd400';
+    burst(q.x,q.y,[hx,'#fff','#ffd400'],30,{speed:7});ring(q.x,q.y,hx,100);
+    try{avFX(G.players.indexOf(p),'win',{badge:String(card.n),color:hx})}catch(e){}
+    if(rlNeed()>9)return void setTimeout(()=>{if(G===g&&!G.over)rlWin(p)},sp(700,p.bot));
+    G.ph='seek';
+    if(p.bot)return void setTimeout(()=>{if(G===g&&!G.over)rlBotSeek(p)},sp(550,true));
+    G.lock=false;render();return;
+  }
+  sfx('error');toast(`${p.name} falló: era el ${card.n}, buscaba el ${need}`);G.ph='busy';
+  const q=rlCardPos(pos);try{ring(q.x,q.y,'#ff4136',100)}catch(e){}
+  setTimeout(()=>{
+    if(G!==g||G.over)return;
+    G.up.fill(false);G.wild=-1;G.att--;sfx('flip');render();
+    if(G.att>0){
+      G.ph='seek';toast(`${p.name} usa otro intento (${G.att} por jugar)`);
+      if(p.bot)return void setTimeout(()=>{if(G===g&&!G.over)rlBotSeek(p)},sp(900,true));
+      G.lock=false;render();return;
+    }
+    setTimeout(()=>{if(G===g&&!G.over)rlEndPhase(p)},sp(500,p.bot));
+  },sp(2000,p.bot));
+}
+function rlTap(pos){
+  if(!G||!G.reloj||G.over||G.lock)return;
+  const p=cur();if(p.bot||rlViewer()!==p||G.up[pos])return;
+  if(G.ph==='wpick')return rlWildReveal(p,pos);
+  if(G.ph==='start'||G.ph==='seek'){G.ph='seek';return rlFlip(pos,p)}
+  sfx('error');
+}
+function rlEndPhase(p){
+  const g=G;G.ph='end';
+  const lights=p.hand.filter(rlIsEnd);
+  if(p.bot){
+    const D=rlD(p);G.lock=true;render();
+    return void setTimeout(()=>{if(G!==g||G.over)return;
+      if(lights.length&&Math.random()<D.light)return rlLight(p,lights[0],()=>rlFinish(p));
+      rlFinish(p)},sp(700,true));
+  }
+  if(!lights.length)return rlFinish(p);
+  G.lock=false;render();toast('Puedes jugar Bloqueo o Reversa, o terminar el turno');
+}
+function rlPass(){
+  if(!G||!G.reloj||G.over||G.lock||G.ph!=='end')return;const p=cur();if(p.bot||rlViewer()!==p)return;
+  rlFinish(p);
+}
+function rlToDiscard(p,c,cb){
+  const g=G,from=rlPos(p);
+  p.hand=p.hand.filter(x=>x!==c);c.rot=rnd(40)-20;
+  G.discard.push(c);G.hideTop=c.id;sfx('play');render();
+  const d=rc($('#discardPile'));
+  fly(cardEl(c,G.deck),d.w,{x:from.x,y:from.y},{x:d.x,y:d.y},{s0:1,r0:rnd(30)-15,r1:c.rot,dur:sp(420,p.bot)}).then(()=>{
+    if(G!==g||G.over)return;G.hideTop=null;
+    const es=document.querySelectorAll('#discardPile .card'),e=es[es.length-1];if(e){e.style.opacity='';e.classList.add('land')}
+    landFX(c);cb&&setTimeout(()=>{if(G===g&&!G.over)cb()},sp(300,p.bot));
+  });
+}
+function rlLight(p,c,after){
+  const g=G,L=G.players.length;
+  G.lt=true;G.lock=true;G.ph='busy';render();
+  rlToDiscard(p,c,()=>{
+    if(G!==g||G.over)return;
+    if(c.value==='skip'){G.skip=true;toast('¡Bloqueo! El siguiente jugador pierde el turno')}
+    else if(L===2){G.skip=true;toast('¡Reversa! Con 2 jugadores funciona como bloqueo')}
+    else{G.dir*=-1;toast('¡Se invierte el sentido!');try{syncDir(true)}catch(e){}}
+    after&&after();
+  });
+}
+function rlDrawOne(p,cb){
+  const g=G;
+  if(!G.draw.length){
+    if(G.discard.length>1){const t=G.discard.pop();G.draw=shuffle(G.discard.splice(0).map(c=>{c.rot=0;return c}));G.discard.push(t);toast('Se baraja el descarte')}
+    else return cb();
+  }
+  const c=G.draw.pop(),from=rc($('#drawPile')),to=rlPos(p);
+  sfx('play');render();
+  fly(cardEl(p.bot?{color:'back',value:'back'}:c,G.deck),from.w,{x:from.x,y:from.y},{x:to.x,y:to.y},{s0:1,r0:rnd(16)-8,r1:0,dur:sp(380,p.bot)}).then(()=>{
+    if(G!==g||G.over)return;
+    p.hand.push(c);G.fresh=[c.id];render();setTimeout(()=>{if(G===g&&!G.over)cb()},sp(200,p.bot));
+  });
+}
+function rlFinish(p){
+  const g=G;G.ph='busy';G.lock=true;render();
+  const step=()=>{
+    if(G!==g||G.over)return;
+    if(p.hand.length<G.base)return rlDrawOne(p,step);
+    setTimeout(()=>{if(G===g&&!G.over)rlNext()},sp(500,p.bot));
+  };
+  step();
+}
+function rlWildReveal(p,pos){
+  G.up[pos]=true;G.wild=pos;rlObserve(pos);G.ph='seek';
+  toast(`${p.name} destapa el ${G.ring[pos].n}`);sfx('wild');
+  const q=rlCardPos(pos);
+  if(p.bot){G.lock=true;render();const g=G;return void setTimeout(()=>{if(G===g&&!G.over)rlBotSeek(p)},sp(900,true))}
+  G.lock=false;render();
+}
+function rlPlayStart(p,c){
+  const g=G;G.used=true;G.lock=true;G.ph='busy';
+  rlToDiscard(p,c,()=>{
+    if(G!==g||G.over)return;
+    if(c.color==='wild'){
+      G.ph='wpick';
+      if(p.bot){
+        const D=rlD(p);
+        const downs=G.ring.map((x,i)=>i).filter(i=>!G.up[i]);
+        const unk=downs.filter(i=>p.mem[i]==null);
+        let pos=pick1(unk.length?unk:downs);
+        if(D.smart){const nd=rlNeed(),known=downs.filter(i=>p.mem[i]===nd);if(known.length)pos=pick1(unk.length?unk:downs)}
+        return rlWildReveal(p,pos);
+      }
+      G.lock=false;render();toast('Toca la carta del círculo que quieres destapar');return;
+    }
+    G.att=c.value==='wild4'?4:2;
+    toast(`¡${c.value==='wild4'?'+4':'+2'}! ${p.name} tiene ${G.att} intentos`);G.ph='seek';
+    if(p.bot){G.lock=true;render();return void setTimeout(()=>{if(G===g&&!G.over)rlBotSeek(p)},sp(900,true))}
+    G.lock=false;render();
+  });
+}
+function rlOnHand(id){
+  if(!G||G.over||G.lock)return;
+  const p=cur(),v=rlViewer();if(!v||v!==p)return;
+  const c=p.hand.find(x=>x.id===id);if(!c)return;
+  if(rlIsStart(c)){
+    if(G.ph!=='start'){toast(G.ph==='end'?'Las cartas +2, +4 y Cambia Color solo se juegan al inicio del turno':'Solo puedes jugarla antes de destapar cartas');sfx('error');return}
+    if(G.used){toast('Solo una carta de inicio por turno');sfx('error');return}
+    return rlPlayStart(p,c);
+  }
+  if(G.ph!=='end'){toast('Bloqueo y Reversa se juegan al terminar tu turno');sfx('error');return}
+  if(G.lt){toast('Solo una carta de Bloqueo o Reversa por turno');sfx('error');return}
+  rlLight(p,c,()=>rlFinish(p));
+}
+/* ---- bots ---- */
+function rlBot(){
+  const p=cur(),D=rlD(p),g=G;
+  if(G.ph==='start'&&!G.used){
+    const st=p.hand.filter(rlIsStart);
+    if(st.length){
+      const known=Object.keys(p.mem).length;
+      let c=null;
+      if(Math.random()<D.use){
+        const w4=st.find(x=>x.value==='wild4'),d2=st.find(x=>x.value==='draw2'),w=st.find(x=>x.color==='wild'&&x.value==='wild');
+        if(D.smart){c=(known>=2?(w4||d2||w):(w||d2||w4))||null}
+        else c=w4||d2||w||null;
+        if(!D.smart&&Math.random()<.4)c=pick1(st);
+      }
+      if(c)return rlPlayStart(p,c);
+    }
+  }
+  G.ph='seek';rlBotSeek(p);
+}
+function rlBotSeek(p){
+  const g=G;if(G!==g||G.over)return;
+  const D=rlD(p),need=rlNeed();
+  const downs=G.ring.map((x,i)=>i).filter(i=>!G.up[i]);
+  const known=downs.filter(i=>p.mem[i]===need);
+  let pos;
+  if(known.length&&Math.random()>=D.slip)pos=known[0];
+  else{
+    const unk=downs.filter(i=>p.mem[i]==null);
+    pos=pick1(unk.length?unk:downs);
+  }
+  G.lock=true;rlFlip(pos,p);
+}
+function rlWin(w){
+  const g=G;G.over=true;G.lock=true;sfx('win');confetti();render();
+  const m=modal(`<div style="text-align:center;font-size:3.4rem">${ic2('party')}</div><h3 style="text-align:center">¡${esc(w.name)} completó el reloj!</h3><p class="hint" style="text-align:center;margin-bottom:10px">EL RELOJ · Ganó la partida</p>
+    <div class="mrow"><button class="btn" id="m">Menú</button><button class="btn pri" id="n">Jugar otra vez</button></div>`);
+  winSkin(m);m.querySelector('#m').onclick=()=>{m.close();show('menu')};
+  m.querySelector('#n').onclick=()=>{m.close();startGame(g.cfg,g)};
+}
+function rlRender(){
+  const p=cur(),v=viewer(),L=G.players.length,ph=G.ph;
+  const st=$('#strip');st.style.setProperty('--n',L);st.style.setProperty('--cols',L<=5?L:Math.ceil(L/2));
+  st.innerHTML=G.players.map((q,i)=>`<div class="pl${i===G.turn&&!G.over?' act':''}" style="--pc:${q.col};--pt:${txtOn(q.col)}"><span class="av"${G.avHide&&G.avHide[i]?' style="visibility:hidden"':''}>${avh(q.av)}</span><b>${esc(q.name)}</b><span class="v10hc" title="Cartas en la mano">${q.hand.length}</span></div>`).join('');
+  $('#spectrum').style.display='none';
+  const myTurn=!!v&&v===p&&!G.over;
+  const dp=$('#drawPile');dp.innerHTML='';
+  dp.appendChild(cardEl({color:'back',value:'back'},G.deck,'stk'));
+  const bd=document.createElement('div');bd.className='cntbadge';bd.textContent=G.draw.length+' cartas';dp.appendChild(bd);
+  const dc=$('#discardPile');dc.innerHTML='';
+  G.discard.slice(-3).forEach((c,i,a)=>{const hid=i===a.length-1&&G.hideTop===c.id;const e=cardEl(c,G.deck,'');e.style.transform=`rotate(${c.rot}deg)`;if(hid)e.style.opacity='0';dc.appendChild(e)});
+  const rw=$('#dosRow');rw.className='';
+  const can=myTurn&&!G.lock&&(ph==='start'||ph==='seek'||ph==='wpick');
+  const gk=G.fk,backU=cardUrl({color:'back',value:'back'},G.deck);
+  rw.innerHTML=G.ring.map((c,i)=>{
+    const up=G.up[i],k=gk+'_'+i,e=cardEl({color:'back',value:'back'},G.deck,(can&&ph==='wpick'&&!up?'tgt':'')+(can&&!up?' tap':'')+(G.wild===i?' wil':''));
+    e.innerHTML=flipFaces(cardUrl({color:c.color,value:String(c.n)},G.deck),backU,up,flipSt(k,up));
+    e.dataset.pos=i;return e.outerHTML}).join('');
+  rw.onclick=e=>{const c=e.target.closest('[data-pos]');if(c&&G&&G.reloj)rlTap(+c.dataset.pos)};
+  const need=rlNeed();
+  let msg;
+  if(G.over)msg='Fin de la partida';
+  else if(myTurn&&ph==='wpick')msg='Cambia Color: toca la carta que quieres destapar';
+  else if(myTurn&&ph==='start')msg=G.lock?'…':`Tu turno: busca el 1 o juega una carta de inicio`;
+  else if(myTurn&&ph==='seek')msg=G.lock?'…':`Busca el ${need}`+(G.att>1?` · ${G.att} intentos`:'');
+  else if(myTurn&&ph==='end')msg=G.lock?'…':'Juega Bloqueo o Reversa, o termina el turno';
+  else if(myTurn)msg='…';
+  else msg=`Turno de ${esc(p.name)}`+(ph==='seek'&&!G.over?` · busca el ${need}`:'');
+  richText($('#status'),msg);
+  const hand=$('#hand');hand.innerHTML='';
+  if(v){
+    v.hand.forEach(c=>{
+      const can2=myTurn&&!G.lock&&((rlIsStart(c)&&ph==='start'&&!G.used)||(rlIsEnd(c)&&ph==='end'&&!G.lt));
+      const e=cardEl(c,G.deck,(can2?'ok':(myTurn?'no':''))+(G.fresh.includes(c.id)?' fresh':''));
+      e.dataset.id=c.id;e.onclick=()=>rlOnHand(c.id);hand.appendChild(e);
+    });
+    if(!v.hand.length){const m=document.createElement('div');m.className='msg';m.textContent='Tu mano está vacía';hand.appendChild(m)}
+  }else{const m=document.createElement('div');m.className='msg';m.textContent=p.bot?'Juega el bot…':'Esperando al siguiente jugador…';hand.appendChild(m)}
+  G.fresh=[];fitHand();rlFit();
+  const bp=$('#btnPass');bp.textContent='Terminar turno';bp.style.display=(myTurn&&ph==='end'&&!G.lock)?'':'none';
+}
+function rlFit(){
+  if(!G||!G.reloj)return;
+  const t=document.querySelector('.table'),dr=document.getElementById('dosRow');if(!t||!dr)return;
+  dr.style.width=dr.style.height='0px';
+  const sp2=document.getElementById('spd');t.style.padding='0 '+(sp2&&sp2.style.display!=='none'?'50px':'6px')+' 0 6px';
+  const cs=getComputedStyle(t),r=t.getBoundingClientRect(),W=Math.max(200,r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),H=Math.max(180,r.height-6);
+  dr.style.width=W+'px';dr.style.height=H+'px';
+  const w=Math.min(W/7.2,H*.155),h=w*1.547,Rx=(W-w)/2-2,Ry=(H-h)/2-2;
+  document.body.style.setProperty('--rw',w+'px');
+  dr.querySelectorAll('[data-pos]').forEach(e=>{
+    const a=e.dataset.pos*40*Math.PI/180;
+    e.style.left=(W/2+Rx*Math.sin(a))+'px';e.style.top=(H/2-Ry*Math.cos(a))+'px';
+  });
+}
+function rlGuide(){
+  const d=CLASSIC,ce=(c,x='')=>cardEl(c,d,x).outerHTML,k=(color,value)=>ce({color,value});
+  const row=RTILE,tile=RTILE,sec=RSEC;
+  return `<div style="text-align:center"><div class="rhero">${k('red','1')}${k('yellow','5')}${k('green','9')}${k('wild','wild')}</div>
+    <div class="rgoal">${ic2('target')}<div><b>Objetivo:</b><span class="gs">¡descubre del 1 al 9, en orden, en un solo turno!</span></div></div></div>
+    ${sec('r','1 · Preparación')}
+    <div class="rgrid2">
+      ${tile(ic2('clock')||ic2('target'),'El círculo','Nueve cartas numéricas (1 al 9) boca abajo, en círculo, como las horas de un reloj. Nunca cambian de lugar.')}
+      ${tile(ic2('down'),'El centro','Aquí están el mazo de acciones, el descarte y la flecha que marca el turno y el sentido.')}
+      ${tile(ic2('hand'),'Tu mano','Empiezas sin cartas. Solo puedes tener UNA carta de acción a la vez.')}
+    </div>
+    ${sec('b','2 · Tu turno')}
+    ${row(k('wild','wild'),'Inicio (opcional)','Puedes jugar una carta +2, +4 o Cambia Color.')}
+    ${row(k('red','3'),'Busca en el reloj','Toca las cartas del círculo para encontrar el 1, luego el 2… hasta el 9. Si aciertas, la carta queda boca arriba y sigues.')}
+    ${row(ic2('bolt'),'Si fallas','Todos ven la carta equivocada unos segundos y <strong style="font:inherit;font-weight:800">todas se vuelven a tapar</strong>.')}
+    ${row(k('blue','skip'),'Cierre (opcional)','Puedes jugar un Bloqueo o una Reversa y, si tu mano queda vacía, tomas una carta del mazo.')}
+    ${sec('g','3 · Ganar')}
+    ${row(ic2('trophy'),'Las nueve boca arriba','Gana quien consiga las nueve cartas boca arriba en un mismo intento.')}
+    ${RSPEED(4)}`;
+}
+GX.reloj=function(X){const {d,ce,k,row,tile,sec,ic2}=X;return `
+${sec('g','El mazo y la mesa')}
+<p class="hint">El Reloj usa cartas del mazo UNO estándar, pero cada grupo tiene una función distinta.</p>
+<table class="rtbl">
+<tr><th>Carta</th><th>Cantidad</th><th>Dónde va</th><th>Para qué sirve</th></tr>
+<tr><td>Números 1 al 9</td><td>9 (una de cada una)</td><td>Círculo, boca abajo</td><td>Es lo que hay que descubrir en orden</td></tr>
+<tr><td>Cambia Color</td><td>4</td><td>Mazo de acciones</td><td>Destapas una carta del círculo</td></tr>
+<tr><td>+2</td><td>8</td><td>Mazo de acciones</td><td>2 intentos en el turno</td></tr>
+<tr><td>+4</td><td>4</td><td>Mazo de acciones</td><td>4 intentos en el turno</td></tr>
+<tr><td>Bloqueo</td><td>8</td><td>Mazo de acciones</td><td>El siguiente pierde el turno</td></tr>
+<tr><td>Reversa</td><td>8</td><td>Mazo de acciones</td><td>Invierte el sentido</td></tr>
+<tr><td><b>Mazo de acciones</b></td><td><b>32</b></td><td></td><td></td></tr>
+</table>
+<div class="rgrid2">
+${tile(ic2('target'),'El círculo','Las nueve cartas se barajan una sola vez al empezar y ocupan una posición fija toda la partida. Las posiciones no se cambian nunca, por eso memorizarlas vale oro.')}
+${tile(ic2('cycle'),'La flecha','Está en el centro, entre el mazo y el descarte: marca de quién es el turno y hacia dónde avanza la ronda.')}
+${tile(ic2('hand'),'Tu mano','Empiezas sin cartas. Tu mano guarda como máximo UNA carta de acción; los números siempre están en el círculo.')}
+${tile(ic2('users'),'Jugadores','De 2 a 9, con hasta 4 personas en el mismo dispositivo y el resto bots.')}
+</div>
+
+${sec('b','Un turno paso a paso')}
+<ol class="rsteps">
+<li><b>Inicio.</b> Antes de tocar el círculo puedes jugar <b>una</b> carta +2, +4 o Cambia Color. Es opcional.</li>
+<li><b>Búsqueda.</b> Toca una carta del círculo. Debes descubrir el 1, después el <b>2</b>, y así hasta el <b>9</b>. El juego te recuerda qué número buscas.</li>
+<li><b>Si aciertas</b>, la carta se queda boca arriba y sigues con el siguiente número.</li>
+<li><b>Si fallas</b>, la carta equivocada se muestra unos segundos para que todos la memoricen y después <b>todas</b> las cartas boca arriba se vuelven a tapar, en su mismo lugar.</li>
+<li><b>Cierre.</b> Cuando se acaban tus intentos puedes jugar un Bloqueo o una Reversa. Después, si tu mano está vacía, tomas una carta del mazo.</li>
+<li>La flecha pasa al siguiente jugador.</li>
+</ol>
+<div class="rtip"><b>Ojo</b><span>No te quedas con nada de un intento a otro: si fallas, todo se tapa y el siguiente intento empieza otra vez desde el 1. Lo único que se conserva es lo que recuerdes.</span></div>
+
+${sec('r','Las cartas, con detalle')}
+<div class="rgrid2">
+${tile(k('wild','wild'),'Cambia Color','Solo al inicio del turno. Eliges cualquier carta tapada del círculo y se destapa de inmediato, sea el número que sea. Queda visible durante tu turno: cuando llegues a ese número lo saltas porque ya está arriba. Si fallas, se tapa con las demás.')}
+${tile(k('green','draw2'),'+2','Solo al inicio del turno. Tienes 2 intentos completos: si fallas el primero, todo se tapa y empiezas de nuevo desde el 1 sin ceder el turno.')}
+${tile(k('wild','wild4'),'+4','Solo al inicio del turno. Funciona igual que el +2 pero con 4 intentos seguidos.')}
+${tile(k('blue','skip'),'Bloqueo','Solo al final del turno. El siguiente jugador pierde el turno completo.')}
+${tile(k('green','reverse'),'Reversa','Solo al final del turno. Invierte el sentido. Con 2 jugadores funciona como Bloqueo.')}
+</div>
+<table class="rtbl">
+<tr><th>Carta</th><th>¿Cuándo?</th><th>Efecto</th></tr>
+<tr><td>Cambia Color</td><td>Inicio</td><td>Destapa una carta a tu elección</td></tr>
+<tr><td>+2</td><td>Inicio</td><td>2 intentos</td></tr>
+<tr><td>+4</td><td>Inicio</td><td>4 intentos</td></tr>
+<tr><td>Bloqueo</td><td>Cierre</td><td>El siguiente pierde el turno</td></tr>
+<tr><td>Reversa</td><td>Cierre</td><td>Invierte el sentido</td></tr>
+</table>
+<ul class="rl">
+<li><b>Una carta de inicio por turno.</b> No puedes combinar, por ejemplo, un Cambia Color con un +4.</li>
+<li><b>Una carta de cierre por turno.</b> Solo un Bloqueo o una Reversa.</li>
+<li><b>Los colores no importan</b> en este modo.</li>
+<li><b>Mazo agotado:</b> si el mazo de acciones se acaba, se baraja el descarte (menos la carta de arriba) y sigue.</li>
+</ul>
+
+${sec('y','Cómo se consiguen las cartas')}
+<p class="hint">Todos empiezan <b>sin cartas</b>. Al final de tu turno, si tu mano está vacía, tomas una carta del mazo. Solo puedes tener <b>una</b>: hasta que la juegues no podrás tomar otra. Así que una carta guardada es una carta que te impide recibir una nueva.</p>
+
+${sec('g','Cómo se gana')}
+${row(ic2('trophy'),'Las nueve boca arriba','Gana el primero que logre que las nueve cartas del círculo estén boca arriba al mismo tiempo, dentro de un mismo intento, completando la secuencia del 1 al 9. La partida termina al instante.')}
+
+${sec('b','Dificultades: qué esperar de los bots')}
+<div class="rgrid2">
+${tile(ic2('chick'),'Principiante','Para los más pequeños. Los bots casi no memorizan el círculo, a veces tocan al azar aunque sepan dónde está la carta y usan las cartas apenas las tienen.')}
+${tile(ic2('smile'),'Fácil','Para quienes aprenden las reglas. Los bots memorizan poco y olvidan con facilidad.')}
+${tile(ic2('cool'),'Normal','La experiencia estándar: justa y equilibrada. Los bots recuerdan bastante bien, pero se equivocan algunas veces.')}
+${tile(ic2('fire'),'Veterano','Un reto avanzado: los bots casi no olvidan lo que han visto y administran bien sus cartas, pero es justo y posible ganar.')}
+</div>
+
+${sec('r','Estrategia y consejos')}
+<ul class="rl">
+<li><b>Mira los fallos de los demás.</b> Cada carta que se muestra, aunque falle otro jugador, te da información gratis.</li>
+<li><b>Fíjate primero en la posición de los números bajos.</b> El 1 y el 2 son los que más te frenan.</li>
+<li><b>Los fallos también sirven:</b> si no sabes dónde está el número que buscas, tocar una carta nueva te enseña algo aunque falles.</li>
+<li><b>Guarda el +4</b> para cuando ya recuerdes varias posiciones: cuatro intentos seguidos son muy poderosos.</li>
+<li><b>Usa Cambia Color</b> con una carta que no hayas visto nunca.</li>
+<li><b>Bloqueo y Reversa</b> te dan un turno extra de ventaja: úsalos cuando el rival recuerde muchas cartas.</li>
+</ul>
+
+${sec('y','Preguntas frecuentes')}
+<details class="rq"><summary>¿Qué pasa con las cartas que ya había descubierto si fallo?</summary><p>Todas las cartas boca arriba, incluida la del Cambia Color, se vuelven a tapar en su lugar.</p></details>
+<details class="rq"><summary>¿Por qué la carta equivocada se queda visible un momento?</summary><p>Para que todos puedan memorizarla. Esa información es de todos, no solo tuya.</p></details>
+<details class="rq"><summary>¿Con +2 o +4, cuántas veces puedo equivocarme?</summary><p>Con +2 tienes 2 intentos, así que puedes fallar una vez y seguir. Con +4 tienes 4 intentos: puedes fallar tres veces y seguir intentando. Al fallar el último intento, el turno termina.</p></details>
+<details class="rq"><summary>¿Puedo jugar un +2 y un Cambia Color en el mismo turno?</summary><p>No, solo una carta de inicio por turno.</p></details>
+<details class="rq"><summary>¿Puedo jugar Bloqueo al inicio del turno?</summary><p>No: Bloqueo y Reversa solo se juegan al final.</p></details>
+<details class="rq"><summary>¿Puedo tener más de una carta?</summary><p>No. Máximo una. Mientras no la juegues, no tomas otra al final del turno.</p></details>
+<details class="rq"><summary>¿Qué pasa si no tengo carta?</summary><p>Nada, simplemente buscas en el círculo. Al final del turno tomas una.</p></details>
+<details class="rq"><summary>¿La Reversa con 2 jugadores qué hace?</summary><p>Funciona como un Bloqueo: el rival pierde el turno y juegas otra vez.</p></details>
+<details class="rq"><summary>¿Y si el Cambia Color destapa justo el número que busco?</summary><p>Ya está boca arriba, así que cuenta como encontrado y pasas al siguiente número.</p></details>
+
+${sec('g','Glosario')}
+<p class="rdef"><b>Círculo</b> Las nueve cartas numéricas boca abajo, con posiciones fijas.</p>
+<p class="rdef"><b>Intento</b> Una búsqueda completa empezando desde el número 1.</p>
+<p class="rdef"><b>Destapar</b> Voltear una carta del círculo para que quede boca arriba.</p>
+<p class="rdef"><b>Cartas de inicio</b> +2, +4 y Cambia Color: se juegan antes de buscar.</p>
+<p class="rdef"><b>Cartas de cierre</b> Bloqueo y Reversa: se juegan al terminar la búsqueda.</p>
 `};
 </script>
 
